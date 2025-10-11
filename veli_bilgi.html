@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+{% block title %}Veli Bilgi - {{ ogrenci.ad_soyad }}{% endblock %}
+
+{% block content %}
+    <h2>{{ ogrenci.ad_soyad }} için Genel Durum</h2>
+    
+    <div style="border: 1px solid #ddd; padding: 20px; border-radius: 5px; margin-bottom: 20px;">
+        <h3>Temel ve Finansal Bilgiler</h3>
+        <p><strong>Kayıt Tarihi:</strong> {{ ogrenci.kayit_tarihi }}</p>
+        <p><strong>Kurs Adı:</strong> {{ ogrenci.kurs_adi }}</p>
+        <p><strong>Kurs Ücreti:</strong> {{ "{:,.2f} TL".format(ogrenci.kurs_ucreti) }}</p>
+        
+        <p>
+            <strong>Bakiye:</strong>
+            <span
+                style="font-weight: bold; color: {% if ogrenci['odeme_durumu'] > 0 %}#dc3545{% elif ogrenci['odeme_durumu'] < 0 %}#198754{% else %}#6c757d{% endif %};">
+                {{ "%.2f"|format(ogrenci['odeme_durumu']|abs) }} TL
+                {% if ogrenci['odeme_durumu'] > 0 %}
+                (Borçlu)
+                {% elif ogrenci['odeme_durumu'] < 0 %} (Fazla Ödeme) {% else %} (Ödendi) {% endif %} </span>                                                                
+        </p>
+    </div>
+
+    <div style="border: 1px solid #ddd; padding: 20px; border-radius: 5px; background-color: #e8f5e9; margin-bottom: 20px;">
+        <h3>Finansal Hareket Geçmişi</h3>
+        
+        {% if finans_hareketleri %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Türü</th>
+                    <th>Miktar (TL)</th>
+                    <th>Açıklama</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for hareket in finans_hareketleri %}
+                {% set color = '#4CAF50' if hareket.tip == 'Ödeme' else '#f44336' %}
+                <tr style="color: {{ color }};">
+                    <td>{{ hareket.tarih }}</td>
+                    <td>
+                        <strong style="font-weight: bold;">{{ hareket.tip }}</strong>
+                    </td>
+                    <td>
+                        {% if hareket.tip == 'Ödeme' %}+{% endif %}{{ "{:,.2f}".format(hareket.miktar | abs) }} TL
+                    </td>
+                    <td>{{ hareket.aciklama if hareket.aciklama else '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="flash-message info">Öğrencinin hesabında kayıtlı herhangi bir finansal hareket bulunmamaktadır.</p>
+        {% endif %}
+    </div>
+
+    <div style="border: 1px solid #ddd; padding: 20px; border-radius: 5px; background-color: #fff3e0;">
+        <h3>Devamsızlık Kayıtları (Toplam: {{ devamsizlik_kayitlari|length }})</h3>
+        
+        {% if devamsizlik_kayitlari %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Tarih</th>
+                    <th>Açıklama</th>
+                    <th>Kaydeden (Öğretmen/Yönetici)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for kayit in devamsizlik_kayitlari %}
+                <tr>
+                    <td style="font-weight: bold; color: #f44336;">{{ kayit.tarih }}</td>
+                    <td>{{ kayit.aciklama if kayit.aciklama else 'Açıklama Yok' }}</td>
+                    <td>{{ kayit.kaydeden_kullanici }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p style="margin-top: 15px; color: #f44336; font-weight: bold;">Önemli Not: Yukarıdaki tarihlerde çocuğunuzun kursa katılımı sağlanmamıştır.</p>
+        {% else %}
+        <p class="flash-message success" style="margin-top: 15px;">Çocuğunuzun sisteme girilmiş herhangi bir devamsızlık kaydı bulunmamaktadır. ✅</p>
+        {% endif %}
+    </div>
+
+{% endblock %}

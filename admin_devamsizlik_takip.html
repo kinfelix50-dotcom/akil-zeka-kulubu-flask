@@ -1,0 +1,60 @@
+<!-- admin/templates/devamsizlik_takip.html -->
+{% extends "layout.html" %}
+{% block title %}Devamsızlık Takip Paneli{% endblock %}
+{% block content %}
+    <h2>Günlük Devamsızlık Takip Paneli</h2>
+    
+    <form method="GET" action="{{ url_for('admin.devamsizlik_takip') }}" style="margin-bottom: 20px;">
+        <label for="tarih">Tarihi Seçin:</label>
+        <input type="date" id="tarih" name="tarih" value="{{ tarih }}" onchange="this.form.submit()" style="width: auto; display: inline-block;">
+        <span style="margin-left: 20px; font-weight: bold;">Seçilen Tarih: {{ tarih }}</span>
+    </form>
+    
+    {% if ogrenciler %}
+    <table>
+        <thead>
+            <tr>
+                <th>Ad Soyad</th>
+                <th>Kurs Adı</th>
+                <th>Durum</th>
+                <th style="width: 200px;">Eylem</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ogrenci in ogrenciler %}
+            {% set is_devamsiz = ogrenci.id in devamsiz_idler %}
+            <tr style="background-color: {% if is_devamsiz %}#fbebe5;{% else %}#e8f5e9;{% endif %};">
+                <td><a href="{{ url_for('admin.detay', ogrenci_id=ogrenci.id) }}" style="font-weight: bold;">{{ ogrenci.ad_soyad }}</a></td>
+                <td>{{ ogrenci.kurs_adi }}</td>
+                <td>
+                    {% if is_devamsiz %}
+                        <strong style="color: #f44336;">YOK! ❌</strong> 
+                    {% else %}
+                        <span style="color: #4CAF50;">DERSTE ✅</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if is_devamsiz %}
+                        <form method="POST" style="display:inline;">
+                            <input type="hidden" name="ogrenci_id" value="{{ ogrenci.id }}">
+                            <input type="hidden" name="action" value="kaldir">
+                            <button type="submit" style="background-color: #ff9800; padding: 5px 10px;">Yokluğunu Kaldır</button>
+                        </form>
+                    {% else %}
+                        <form method="POST" style="display:inline;">
+                            <input type="hidden" name="ogrenci_id" value="{{ ogrenci.id }}">
+                            <input type="hidden" name="action" value="yok_yaz">
+                            <button type="submit" class="danger-btn" style="padding: 5px 10px;">Yok Yaz</button>
+                        </form>
+                    {% endif %}
+                    <a href="{{ url_for('admin.veli_bildirim', ogrenci_id=ogrenci.id) }}" style="background-color: #3f51b5; color: white; padding: 5px 10px; border-radius: 4px; text-decoration: none; margin-left: 5px;">Veliye Bildir</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="flash-message info">Sistemde kayıtlı öğrenci bulunmamaktadır.</p>
+    {% endif %}
+
+{% endblock %}

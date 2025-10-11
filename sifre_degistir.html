@@ -1,0 +1,64 @@
+{% extends "layout.html" %}
+{% block title %}Veli Şifre Değiştirme{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 85vh;">
+    <div class="card shadow-sm p-4" style="max-width: 500px; width: 100%;">
+        <h4 class="text-center text-warning mb-3">
+            <i class="bi bi-key-fill"></i> Veli Şifre Değiştirme
+        </h4>
+        <p class="text-center text-muted">Yeni şifrenizi belirlemek için lütfen gerekli alanları doldurun.</p>
+
+        <!-- Flash mesajlar -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Şifre değiştirme formu -->
+        <form method="POST">
+            <div class="mb-3">
+                <label for="tc_kimlik" class="form-label">Öğrenci TC Kimlik Numarası</label>
+                <input type="text" class="form-control" id="tc_kimlik" name="tc_kimlik"
+                       required placeholder="11 Haneli TC Kimlik Numarası">
+            </div>
+
+            <div class="mb-3">
+                <label for="mevcut_sifre" class="form-label">Mevcut Şifre</label>
+                <input type="password" class="form-control" id="mevcut_sifre" name="mevcut_sifre"
+                       required placeholder="Mevcut şifrenizi girin">
+            </div>
+
+            <div class="mb-3">
+                <label for="yeni_sifre" class="form-label">Yeni Şifre</label>
+                <input type="password" class="form-control" id="yeni_sifre" name="yeni_sifre"
+                       required placeholder="Yeni şifrenizi belirleyin">
+            </div>
+
+            <div class="mb-4">
+                <label for="yeni_sifre_tekrar" class="form-label">Yeni Şifre (Tekrar)</label>
+                <input type="password" class="form-control" id="yeni_sifre_tekrar" name="yeni_sifre_tekrar"
+                       required placeholder="Yeni şifreyi tekrar girin">
+            </div>
+
+            <div class="d-grid mb-3">
+                <button type="submit" class="btn btn-warning">
+                    <i class="bi bi-save"></i> Şifreyi Güncelle
+                </button>
+            </div>
+        </form>
+
+        <div class="text-center">
+            <a href="{{ url_for('parent.veli_giris') }}" class="text-decoration-none">
+                <i class="bi bi-arrow-left-circle"></i> Giriş Sayfasına Geri Dön
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

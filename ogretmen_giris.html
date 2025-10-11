@@ -1,0 +1,125 @@
+<!-- teacher/templates/ogretmen_giris.html -->
+{% extends "layout.html" %}
+{% block title %}Öğretmen Girişi{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card shadow-lg mt-5">
+                <div class="card-header bg-warning text-white text-center">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-badge"></i>
+                        Öğretmen Girişi
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Flash Mesajları -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <!-- Giriş Formu -->
+                    <form method="POST" action="{{ url_for('teacher.ogretmen_giris') }}">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Kullanıcı Adı</label>
+                            <input type="text" class="form-control" name="username" 
+                                   placeholder="Kullanıcı adınızı girin" required 
+                                   autocomplete="username">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Şifre</label>
+                            <input type="password" class="form-control" name="password" 
+                                   placeholder="Şifrenizi girin" required 
+                                   autocomplete="current-password">
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning btn-lg fw-bold">
+                                <i class="bi bi-box-arrow-in-right"></i>
+                                Giriş Yap
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Ek Bilgiler -->
+                    <div class="mt-4 text-center">
+                        <small class="text-muted">
+                            Hesabınız yok mu? Lütfen sistem yöneticisi ile iletişime geçin.
+                        </small>
+                        <hr>
+                        <div class="d-flex justify-content-center gap-3">
+                            <a href="{{ url_for('admin.login') }}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-person-gear"></i> Admin Girişi
+                            </a>
+                            <a href="{{ url_for('parent.veli_giris') }}" class="btn btn-outline-info btn-sm">
+                                <i class="bi bi-person"></i> Veli Girişi
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 15px;
+    border: none;
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+}
+
+.btn {
+    border-radius: 10px;
+}
+
+.form-control {
+    border-radius: 8px;
+    padding: 12px 15px;
+}
+
+.form-control:focus {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+}
+
+/* Mobil optimizasyonu */
+@media (max-width: 768px) {
+    .container-fluid {
+        padding: 0 15px;
+    }
+    
+    .card-body {
+        padding: 20px;
+    }
+    
+    .btn-lg {
+        padding: 12px;
+        font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .card {
+        margin-top: 2rem !important;
+    }
+    
+    .btn-sm {
+        font-size: 0.8rem;
+        padding: 8px 12px;
+    }
+}
+</style>
+{% endblock %}

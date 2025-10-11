@@ -1,0 +1,217 @@
+<!-- admin/templates/devam_takip.html -->
+{% extends "layout.html" %}
+{% block title %}Devam Takip - {{ ogrenci.ad_soyad }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Başlık ve Öğrenci Bilgisi -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-clock-history"></i>
+                        Devam Takip - {{ ogrenci.ad_soyad }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Kurs:</strong> {{ ogrenci.kurs_adi }}</p>
+                            <p><strong>Telefon:</strong> {{ ogrenci.telefon }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Veli:</strong> {{ ogrenci.veli_ad_soyad }}</p>
+                            <p><strong>Toplam Kayıt:</strong> {{ devamlar|length }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Yeni Kayıt Formu -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-plus-circle"></i>
+                        Yeni Devam Kaydı
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('admin.devam_takip', ogrenci_id=ogrenci.id) }}">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Ders Tarihi</label>
+                            <input type="date" class="form-control" id="ders_tarihi" name="ders_tarihi" 
+                                   value="{{ now.strftime('%Y-%m-%d') }}" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Durum</label>
+                            <select class="form-select" name="durum" required>
+                                <option value="Var">Var</option>
+                                <option value="Yok">Yok</option>
+                                <option value="Raporlu">Raporlu</option>
+                                <option value="İzinli">İzinli</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-save"></i> Kaydet
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- İstatistikler -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-graph-up"></i>
+                        Devam İstatistikleri
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Var
+                            <span class="badge bg-success rounded-pill">{{ devam_istatistikleri.get('Var', 0) }}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Yok
+                            <span class="badge bg-danger rounded-pill">{{ devam_istatistikleri.get('Yok', 0) }}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Raporlu
+                            <span class="badge bg-warning rounded-pill">{{ devam_istatistikleri.get('Raporlu', 0) }}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            İzinli
+                            <span class="badge bg-primary rounded-pill">{{ devam_istatistikleri.get('İzinli', 0) }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Devam Kayıtları -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-check"></i>
+                        Devam Kayıt Geçmişi
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if devamlar %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Tarih</th>
+                                        <th>Durum</th>
+                                        <th>İşlem</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for devam in devamlar %}
+                                    <tr>
+                                        <td>{{ devam.ders_tarihi }}</td>
+                                        <td>
+                                            {% if devam.durum == 'Var' %}
+                                                <span class="badge bg-success">Var</span>
+                                            {% elif devam.durum == 'Yok' %}
+                                                <span class="badge bg-danger">Yok</span>
+                                            {% elif devam.durum == 'Raporlu' %}
+                                                <span class="badge bg-warning">Raporlu</span>
+                                            {% elif devam.durum == 'İzinli' %}
+                                                <span class="badge bg-primary">İzinli</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">Otomatik kayıt</small>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-clock-history display-1 text-muted"></i>
+                            <h5 class="text-muted mt-3">Kayıt Bulunamadı</h5>
+                            <p class="text-muted">Henüz devam kaydı bulunmamaktadır.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Geri Dön Butonu -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <a href="{{ url_for('admin.detay', ogrenci_id=ogrenci.id) }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Öğrenci Detayına Dön
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 10px;
+    border: none;
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+
+/* Mobil optimizasyonları */
+@media (max-width: 768px) {
+    .container-fluid {
+        padding: 0 10px;
+    }
+    
+    .card-body {
+        padding: 15px;
+    }
+    
+    .table {
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .card-header h4 {
+        font-size: 1.1rem;
+    }
+    
+    .card-header h5 {
+        font-size: 1rem;
+    }
+    
+    .btn {
+        font-size: 0.9rem;
+    }
+}
+</style>
+{% endblock %}

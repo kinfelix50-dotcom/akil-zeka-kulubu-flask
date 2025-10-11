@@ -1,0 +1,194 @@
+{% extends "layout.html" %}
+{% block title %}{{ ogrenci.ad_soyad }} Veli Bildirim{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-chat-dots"></i>
+                        {{ ogrenci.ad_soyad }} - Veli Bildirim Merkezi
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Öğrenci Bilgileri -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <strong>Kurs:</strong> {{ ogrenci.kurs_adi }}
+                            </div>
+                            <div class="info-item">
+                                <strong>Veli Adı:</strong> {{ ogrenci.veli_ad_soyad }}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <strong>Telefon:</strong> {{ ogrenci.telefon }}
+                            </div>
+                            <div class="info-item">
+                                <strong>Tarih:</strong> <span id="current-date">{{ today }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bildirim Formu -->
+                    <form method="POST" class="mb-4">
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <label class="form-label fw-bold">Bildirim Şablonu</label>
+                                <select class="form-select" id="sablon_id" name="sablon_id" required onchange="updatePreview()">
+                                    <option value="">-- Şablon Seçin --</option>
+                                    {% for sablon in sablonlar %}
+                                        <option value="{{ sablon.id }}" 
+                                                data-icerik="{{ sablon.icerik }}" 
+                                                data-baslik="{{ sablon.baslik }}"
+                                                data-tip="{{ sablon.tip }}">
+                                            [{{ sablon.tip }}] {{ sablon.isim }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <label class="form-label fw-bold">Ek Not (İsteğe Bağlı)</label>
+                                <textarea class="form-control" id="ek_not" name="ek_not" rows="3" 
+                                          placeholder="Mesaja eklemek istediğiniz notları buraya yazın..."></textarea>
+                            </div>
+
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-success w-100">
+                                    <i class="bi bi-send"></i> Bildirim Gönder
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Mesaj Önizleme -->
+                    <div class="card border-primary">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">
+                                <i class="bi bi-eye"></i> Mesaj Önizleme
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <strong>Başlık:</strong>
+                                <span id="preview-baslik" class="text-muted">Lütfen bir şablon seçin</span>
+                            </div>
+                            <div class="border rounded p-3 bg-white">
+                                <div id="preview-icerik" class="message-content">
+                                    <p class="text-muted mb-0">Şablon seçildiğinde mesaj içeriği burada görünecek...</p>
+                                </div>
+                            </div>
+                            <small class="text-muted mt-2 d-block">
+                                <i class="bi bi-info-circle"></i> Bu mesaj, seçtiğiniz şablonun öğrenci bilgileriyle otomatik doldurulmuş halidir.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.info-item {
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.message-content {
+    min-height: 100px;
+    line-height: 1.6;
+}
+
+.card {
+    border-radius: 10px;
+}
+
+.form-select, .form-control {
+    border-radius: 8px;
+}
+
+.btn {
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 500;
+}
+
+/* Mobil için ek stil ayarları */
+@media (max-width: 768px) {
+    .card-body {
+        padding: 15px;
+    }
+    
+    .info-item {
+        font-size: 14px;
+    }
+    
+    .btn {
+        font-size: 14px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const ogrenciData = {
+        ad_soyad: "{{ ogrenci.ad_soyad }}",
+        kurs_adi: "{{ ogrenci.kurs_adi }}",
+        veli_ad_soyad: "{{ ogrenci.veli_ad_soyad }}",
+        telefon: "{{ ogrenci.telefon }}",
+        tarih: new Date().toLocaleDateString('tr-TR')
+    };
+
+    function updatePreview() {
+        const select = document.getElementById('sablon_id');
+        const selectedOption = select.options[select.selectedIndex];
+        const ekNot = document.getElementById('ek_not').value;
+        
+        const previewBaslik = document.getElementById('preview-baslik');
+        const previewIcerik = document.getElementById('preview-icerik');
+
+        if (!selectedOption.value) {
+            previewBaslik.textContent = 'Lütfen bir şablon seçin';
+            previewIcerik.innerHTML = '<p class="text-muted mb-0">Şablon seçildiğinde mesaj içeriği burada görünecek...</p>';
+            return;
+        }
+
+        let baslik = selectedOption.getAttribute('data-baslik');
+        let icerik = selectedOption.getAttribute('data-icerik');
+        
+        // Değişkenleri ikame etme
+        icerik = icerik.replace(/{ogrenci_ad}/g, ogrenciData.ad_soyad);
+        icerik = icerik.replace(/{kurs_ad}/g, ogrenciData.kurs_adi);
+        icerik = icerik.replace(/{veli_ad}/g, ogrenciData.veli_ad_soyad);
+        icerik = icerik.replace(/{telefon}/g, ogrenciData.telefon);
+        icerik = icerik.replace(/{tarih}/g, ogrenciData.tarih);
+
+        // Ek notu ekle
+        if (ekNot.trim()) {
+            icerik += '\n\n---\n' + ekNot;
+        }
+
+        previewBaslik.textContent = baslik || 'Başlık Yok';
+        previewIcerik.innerHTML = icerik.replace(/\n/g, '<br>');
+    }
+
+    // Ek not değiştiğinde de önizlemeyi güncelle
+    document.getElementById('ek_not').addEventListener('input', updatePreview);
+
+    // Sayfa yüklendiğinde önizlemeyi güncelle
+    document.addEventListener('DOMContentLoaded', updatePreview);
+
+    // Tarihi güncelle (JavaScript ile)
+    document.getElementById('current-date').textContent = new Date().toLocaleDateString('tr-TR');
+</script>
+{% endblock %}

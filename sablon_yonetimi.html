@@ -1,0 +1,277 @@
+{% extends "layout.html" %}
+{% block title %}Bildirim Şablonu Yönetimi{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <!-- Başlık ve Açıklama -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-template"></i>
+                        Veli Bildirim Şablonları Yönetimi
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        Devamsızlık, performans düşüşü gibi durumlar için hızlı bildirim taslaklarını buradan oluşturun.
+                    </p>
+                    <div class="alert alert-info">
+                        <small>
+                            <strong>Kullanılabilir Değişkenler:</strong>
+                            <code>{ogrenci_ad}</code>, <code>{kurs_ad}</code>, 
+                            <code>{veli_ad}</code>, <code>{telefon}</code>, <code>{tarih}</code>
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yeni Şablon Formu -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-plus-circle"></i>
+                        Yeni Şablon Oluştur
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <input type="hidden" name="action" value="ekle">
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Şablon Adı</label>
+                                <input type="text" class="form-control" name="isim" 
+                                       placeholder="Örn: Devamsızlık Bildirimi" required>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Bildirim Tipi</label>
+                                <select class="form-select" name="tip" required>
+                                    <option value="Devamsizlik">Devamsızlık</option>
+                                    <option value="Performans">Gelişim/Performans</option>
+                                    <option value="Finans">Finansal (Borç)</option>
+                                    <option value="Genel">Genel Bilgilendirme</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">E-posta/Başlık</label>
+                            <input type="text" class="form-control" name="baslik" 
+                                   placeholder="Örn: Önemli: Devamsızlık Bildirimi">
+                            <small class="text-muted">SMS için boş bırakılabilir</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Mesaj İçeriği</label>
+                            <textarea class="form-control" name="icerik" rows="5" 
+                                      placeholder="Sayın {veli_ad}, {ogrenci_ad} adlı öğrenciniz bugün derse katılmamıştır. Bilginize." 
+                                      required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-save"></i> Şablonu Kaydet
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Mevcut Şablonlar -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul"></i>
+                        Mevcut Şablonlar
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if sablonlar %}
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Adı</th>
+                                        <th>Tipi</th>
+                                        <th>İçerik</th>
+                                        <th class="text-center">İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for sablon in sablonlar %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ sablon.isim }}</strong>
+                                            {% if sablon.baslik %}
+                                                <br><small class="text-muted">{{ sablon.baslik }}</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if sablon.tip == 'Devamsizlik' %}bg-danger
+                                                {% elif sablon.tip == 'Performans' %}bg-warning
+                                                {% elif sablon.tip == 'Finans' %}bg-success
+                                                {% else %}bg-primary
+                                                {% endif %}">
+                                                {{ sablon.tip }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {{ sablon.icerik[:60] }}{% if sablon.icerik|length > 60 %}...{% endif %}
+                                            </small>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-outline-primary" 
+                                                        onclick="toggleEdit({{ sablon.id }})">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <form method="POST" style="display:inline;">
+                                                    <input type="hidden" name="action" value="sil">
+                                                    <input type="hidden" name="sablon_id" value="{{ sablon.id }}">
+                                                    <button type="submit" class="btn btn-outline-danger" 
+                                                            onclick="return confirm('Bu şablonu silmek istediğinizden emin misiniz?')">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- Düzenleme Formu -->
+                                    <tr id="edit-{{ sablon.id }}" style="display:none;">
+                                        <td colspan="4" class="bg-light">
+                                            <form method="POST" class="p-3 border rounded">
+                                                <input type="hidden" name="action" value="duzenle">
+                                                <input type="hidden" name="sablon_id" value="{{ sablon.id }}">
+                                                
+                                                <div class="row">
+                                                    <div class="col-md-6 mb-3">
+                                                        <label class="form-label fw-bold">Şablon Adı</label>
+                                                        <input type="text" class="form-control" name="isim" 
+                                                               value="{{ sablon.isim }}" required>
+                                                    </div>
+                                                    
+                                                    <div class="col-md-6 mb-3">
+                                                        <label class="form-label fw-bold">Tipi</label>
+                                                        <select class="form-select" name="tip" required>
+                                                            {% set tipler = ['Devamsizlik', 'Performans', 'Finans', 'Genel'] %}
+                                                            {% for tip_val in tipler %}
+                                                                <option value="{{ tip_val }}" 
+                                                                        {% if sablon.tip == tip_val %}selected{% endif %}>
+                                                                    {{ tip_val }}
+                                                                </option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">Başlık</label>
+                                                    <input type="text" class="form-control" name="baslik" 
+                                                           value="{{ sablon.baslik if sablon.baslik else '' }}">
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">İçerik</label>
+                                                    <textarea class="form-control" name="icerik" rows="4" required>{{ sablon.icerik }}</textarea>
+                                                </div>
+
+                                                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                                    <button type="submit" class="btn btn-success">
+                                                        <i class="bi bi-check-lg"></i> Kaydet
+                                                    </button>
+                                                    <button type="button" class="btn btn-secondary" 
+                                                            onclick="toggleEdit({{ sablon.id }})">
+                                                        <i class="bi bi-x-lg"></i> İptal
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning text-center">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            Henüz kayıtlı bir bildirim şablonu bulunmamaktadır.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.form-control, .form-select {
+    border-radius: 8px;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+
+/* Mobil için optimize edilmiş stiller */
+@media (max-width: 768px) {
+    .card-body {
+        padding: 15px;
+    }
+    
+    .table-responsive {
+        font-size: 14px;
+    }
+    
+    .btn-group-sm .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.8rem;
+    }
+    
+    .badge {
+        font-size: 0.7rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .container-fluid {
+        padding: 0 10px;
+    }
+    
+    .card-header h4,
+    .card-header h5 {
+        font-size: 1.1rem;
+    }
+    
+    .table th,
+    .table td {
+        padding: 8px 5px;
+    }
+}
+</style>
+
+<script>
+function toggleEdit(sablonId) {
+    const editRow = document.getElementById('edit-' + sablonId);
+    if (editRow.style.display === 'none') {
+        editRow.style.display = 'table-row';
+    } else {
+        editRow.style.display = 'none';
+    }
+}
+</script>
+{% endblock %}

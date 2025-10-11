@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+{% block title %}Kullanıcı ve Kurs Yönetimi{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Kullanıcı ve Kurs Sorumlulukları Yönetimi</h2>
+    <p>Burada, yönetici ve öğretmenlere hangi kurslardaki öğrencileri görebilme yetkisi verileceğini atarsınız.</p>
+    <hr>
+
+    <!-- Kullanıcı Ekleme Formu -->
+    <div style="border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+        <h3>Yeni Kullanıcı Ekle</h3>
+        <form method="POST">
+            <input type="hidden" name="action" value="ekle">
+            <div class="form-group">
+                <label for="username">Kullanıcı Adı *</label>
+                <input type="text" class="form-control" id="username" name="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">İlk Şifre *</label>
+                <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+            <div class="form-group">
+                <label for="password_tekrar">Şifre Tekrar *</label>
+                <input type="password" class="form-control" id="password_tekrar" name="password_tekrar" required>
+            </div>
+            <div class="form-group">
+                <label for="role">Rol *</label>
+                <select class="form-control" id="role" name="role" required>
+                    {% for rol in roller %}
+                        <option value="{{ rol }}">{{ rol | capitalize }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <label>Sorumlu Olduğu Kurslar:</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                {% for kurs in tum_kurslar %}
+                    <label style="display: flex; align-items: center; background: #eee; padding: 5px 10px; border-radius: 3px;">
+                        <input type="checkbox" name="sorumlu_kurslar" value="{{ kurs.kurs_adi }}" style="margin-right: 5px;">
+                        {{ kurs.kurs_adi }}
+                    </label>
+                {% endfor %}
+            </div>
+            <button type="submit" class="btn btn-primary">Kullanıcı Ekle</button>
+        </form>
+    </div>
+
+    <!-- Kayıtlı Kullanıcılar -->
+    {% for user in kullanicilar %}
+    <div style="border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+        <h3>{{ user.username | upper }} ({{ user.role | capitalize }})</h3>
+        
+        <form method="POST">
+            <input type="hidden" name="action" value="guncelle">
+            <input type="hidden" name="user_id" value="{{ user.id }}">
+            
+            <label>Sorumlu Olduğu Kurslar:</label>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                {% for kurs in tum_kurslar %}
+                    {% set kurs_adi = kurs.kurs_adi %}
+                    <label style="display: flex; align-items: center; background: #eee; padding: 5px 10px; border-radius: 3px;">
+                        <input type="checkbox" 
+                               name="sorumlu_kurslar" 
+                               value="{{ kurs_adi }}" 
+                               {% if kurs_adi in user.sorumlu_kurslar %}checked{% endif %}
+                               style="margin-right: 5px;">
+                        {{ kurs_adi }}
+                    </label>
+                {% endfor %}
+                {% if user.role == 'admin' %}
+                    <label style="display: flex; align-items: center; background: #cceeff; padding: 5px 10px; border-radius: 3px;">
+                        <input type="checkbox" name="sorumlu_kurslar" value="TUMU" {% if 'TUMU' in user.sorumlu_kurslar %}checked{% endif %} style="margin-right: 5px;">
+                        TÜMÜ (Admin Yetkisi)
+                    </label>
+                {% endif %}
+            </div>
+            
+            <button type="submit" class="btn btn-success">Sorumlulukları Güncelle</button>
+        </form>
+        
+        <!-- Kullanıcı Silme Formu -->
+        <form method="POST" style="display:inline;" onsubmit="return confirm('{{ user.username }} kullanıcısını silmek istediğinize emin misiniz?');">
+            <input type="hidden" name="action" value="sil">
+            <input type="hidden" name="user_id" value="{{ user.id }}">
+            <button type="submit" class="btn btn-danger mt-2">Kullanıcıyı Sil</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

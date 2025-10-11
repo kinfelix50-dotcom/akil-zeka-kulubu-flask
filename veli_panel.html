@@ -1,0 +1,73 @@
+{% extends "layout.html" %}
+{% block title %}Veli Paneli - {{ ogrenci['ad_soyad'] }}{% endblock %}
+{% block content %}
+    <h2>{{ ogrenci['ad_soyad'] }} Adlı Öğrencinin Veli Paneli</h2>
+    
+    <div style="background-color: #f0f0f0; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+        <h3>Genel Durum Özeti</h3>
+        <p>
+            <strong>Kayıtlı Kurs:</strong> {{ ogrenci['kurs_adi'] }} <br>
+            <strong>Ödenen Miktar:</strong> {{ "%.2f"|format(ogrenci['odeme_durumu']) }} TL <br>
+            <strong>Sağlık Notları:</strong> {{ ogrenci['saglik_notlari'] if ogrenci['saglik_notlari'] else 'Yok' }}
+        </p>
+        <p style="font-size: large; font-weight: bold; color: {% if devamsizlik_sayisi > 0 %}red{% else %}green{% endif %};">
+            Toplam Yapılan Ders Sayısı: **{{ toplam_ders }}** | Devamsızlık Sayısı: **{{ devamsizlik_sayisi }}**
+        </p>
+    </div>
+
+    <hr>
+    
+    <h3>Tüm Devam Takibi Kayıtları</h3>
+    {% if devamlar %}
+    <table>
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Durum</th>
+                <th>Açıklama</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for devam in devamlar %}
+            <tr style="color: {% if devam['durum'] == 'Yok' %}red{% elif devam['durum'] == 'Izinli' %}orange{% else %}green{% endif %};">
+                <td>{{ devam['ders_tarihi'] }}</td>
+                <td>{{ devam['durum'] }}</td>
+                <td>{% if devam['durum'] == 'Yok' %}Öğrenciniz derse katılmamıştır.{% elif devam['durum'] == 'Izinli' %}İzinli olarak derse katılmadı.{% else %}Derse katılım sağladı.{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Henüz devam takibi kaydı girilmemiştir.</p>
+    {% endif %}
+
+    <hr>
+
+    <h3>Tüm Gelişim Notları</h3>
+    {% if notlar %}
+    <table>
+        <thead>
+            <tr>
+                <th>Tarih</th>
+                <th>Oyun/Konu</th>
+                <th>Puan (Turnuva/Sınav)</th>
+                <th>Öğretmen Gözlemi</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for not in notlar %}
+            <tr>
+                <td>{{ not['tarih'] }}</td>
+                <td>{{ not['oyun_adi'] }}</td>
+                <td>{{ not['puan'] if not['puan'] is not none else '-' }}</td>
+                <td>{{ not['ogretmen_notu'] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Henüz gelişim notu girilmemiştir.</p>
+    {% endif %}
+
+    <a href="{{ url_for('parent.veli_cikis') }}" style="display: block; margin-top: 20px; color: red;">Veli Portalından Çıkış Yap</a>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+{% block title %}Veli Girişi{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card shadow-sm p-4" style="max-width: 400px; width: 100%;">
+        <h4 class="mb-3 text-center text-primary">
+            <i class="bi bi-person-fill"></i> Veli Girişi
+        </h4>
+        <p class="text-center text-muted">Lütfen TC Kimlik Numarası ve şifrenizi giriniz.</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('parent.veli_giris') }}">
+            <div class="mb-3">
+                <label for="tc_kimlik" class="form-label">TC Kimlik Numarası</label>
+                <input type="text" class="form-control" id="tc_kimlik" name="tc_kimlik" required placeholder="TC Kimlik No">
+            </div>
+
+            <div class="mb-3">
+                <label for="sifre" class="form-label">Şifre</label>
+                <input type="password" class="form-control" id="sifre" name="sifre" required placeholder="Şifrenizi girin">
+            </div>
+
+            <div class="d-grid mb-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-box-arrow-in-right"></i> Giriş Yap
+                </button>
+            </div>
+        </form>
+
+        <div class="text-center">
+            <small>
+                Şifrenizi değiştirmek için 
+                <a href="{{ url_for('parent.veli_sifre_degistir') }}">buraya tıklayın</a>.
+            </small>
+        </div>
+    </div>
+</div>
+{% endblock %}

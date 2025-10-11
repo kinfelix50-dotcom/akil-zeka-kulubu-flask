@@ -1,0 +1,252 @@
+<!-- admin/templates/duzenle.html -->
+{% extends "layout.html" %}
+{% block title %}Öğrenci Düzenle - {{ ogrenci.ad_soyad }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Başlık -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-pencil-square"></i>
+                        Öğrenci Düzenle - {{ ogrenci.ad_soyad }}
+                    </h4>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Düzenleme Formu -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('admin.duzenle', ogrenci_id=ogrenci.id) }}">
+                        <div class="row">
+                            <!-- Öğrenci Bilgileri -->
+                            <div class="col-md-6">
+                                <h5 class="mb-3">Öğrenci Bilgileri</h5>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Ad Soyad *</label>
+                                    <input type="text" class="form-control" name="ad_soyad" 
+                                           value="{{ ogrenci.ad_soyad }}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">TC Kimlik No *</label>
+                                    <input type="text" class="form-control" name="tc_kimlik" 
+                                           value="{{ ogrenci.tc_kimlik }}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Telefon *</label>
+                                    <input type="text" class="form-control" name="telefon" 
+                                           value="{{ ogrenci.telefon }}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Adres</label>
+                                    <textarea class="form-control" name="adres" rows="2">{{ ogrenci.adres or '' }}</textarea>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Şehir</label>
+                                    <input type="text" class="form-control" name="sehir" 
+                                           value="{{ ogrenci.sehir or '' }}">
+                                </div>
+                            </div>
+
+                            <!-- Veli ve Kurs Bilgileri -->
+                            <div class="col-md-6">
+                                <h5 class="mb-3">Veli Bilgileri</h5>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Veli Ad Soyad *</label>
+                                    <input type="text" class="form-control" name="veli_ad_soyad" 
+                                           value="{{ ogrenci.veli_ad_soyad }}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Veli Telefon</label>
+                                    <input type="text" class="form-control" name="veli_telefon" 
+                                           value="{{ ogrenci.veli_telefon or '' }}">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Veli E-posta</label>
+                                    <input type="email" class="form-control" name="veli_email" 
+                                           value="{{ ogrenci.veli_email or '' }}">
+                                </div>
+
+                                <h5 class="mb-3 mt-4">Kurs Bilgileri</h5>
+                                
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Kayıt Tarihi *</label>
+                                    <input type="date" class="form-control" name="kayit_tarihi" 
+                                           value="{{ ogrenci.kayit_tarihi }}" required>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Kurs Adı *</label>
+                                    <select class="form-select" name="kurs_adi" required>
+                                        <option value="">Kurs Seçin</option>
+                                        {% for kurs in kurslar %}
+                                            <option value="{{ kurs.kurs_adi }}" 
+                                                    {% if ogrenci.kurs_adi == kurs.kurs_adi %}selected{% endif %}>
+                                                {{ kurs.kurs_adi }}
+                                            </option>
+                                        {% endfor %}
+                                        <option value="YENI_KURS">+ Yeni Kurs Ekle</option>
+                                    </select>
+                                </div>
+
+                                <div class="mb-3" id="yeni_kurs_div" style="display: none;">
+                                    <label class="form-label fw-bold">Yeni Kurs Adı</label>
+                                    <input type="text" class="form-control" name="yeni_kurs_adi" 
+                                           placeholder="Yeni kurs adını yazın">
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">Veli Şifresi</label>
+                                    <input type="text" class="form-control" name="veli_sifresi" 
+                                           placeholder="Değiştirmek istemiyorsanız boş bırakın">
+                                    <small class="text-muted">Boş bırakılırsa mevcut şifre korunur</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Butonlar -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-warning">
+                                        <i class="bi bi-check-lg"></i> Güncelle
+                                    </button>
+                                    <a href="{{ url_for('admin.detay', ogrenci_id=ogrenci.id) }}" class="btn btn-secondary">
+                                        <i class="bi bi-x-lg"></i> İptal
+                                    </a>
+                                    <a href="{{ url_for('admin.devam_takip', ogrenci_id=ogrenci.id) }}" class="btn btn-info">
+                                        <i class="bi bi-clock-history"></i> Devam Takip
+                                    </a>
+                                    <a href="{{ url_for('admin.gelisim_notlari', ogrenci_id=ogrenci.id) }}" class="btn btn-success">
+                                        <i class="bi bi-journal-text"></i> Gelişim Notları
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hızlı İşlemler -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="bi bi-lightning"></i>
+                        Hızlı İşlemler
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ url_for('admin.detay', ogrenci_id=ogrenci.id) }}" class="btn btn-outline-primary">
+                            <i class="bi bi-eye"></i> Detayları Görüntüle
+                        </a>
+                        <a href="{{ url_for('admin.finans_takip', ogrenci_id=ogrenci.id) }}" class="btn btn-outline-success">
+                            <i class="bi bi-cash-coin"></i> Finansal İşlemler
+                        </a>
+                        <a href="{{ url_for('admin.veli_bildirim', ogrenci_id=ogrenci.id) }}" class="btn btn-outline-info">
+                            <i class="bi bi-chat-dots"></i> Veli Bildirimi
+                        </a>
+                        <a href="{{ url_for('admin.devam_takip', ogrenci_id=ogrenci.id) }}" class="btn btn-outline-warning">
+                            <i class="bi bi-clock-history"></i> Devam Takip
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 10px;
+    border: none;
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+/* Mobil optimizasyonları */
+@media (max-width: 768px) {
+    .container-fluid {
+        padding: 0 10px;
+    }
+    
+    .card-body {
+        padding: 15px;
+    }
+    
+    .d-flex.gap-2 {
+        flex-direction: column;
+    }
+    
+    .d-flex.gap-2 .btn {
+        margin-bottom: 5px;
+    }
+}
+
+@media (max-width: 576px) {
+    .card-header h4 {
+        font-size: 1.1rem;
+    }
+    
+    .btn {
+        font-size: 0.9rem;
+    }
+}
+</style>
+
+<script>
+// Yeni kurs seçeneği kontrolü
+document.addEventListener('DOMContentLoaded', function() {
+    const kursSelect = document.querySelector('select[name="kurs_adi"]');
+    const yeniKursDiv = document.getElementById('yeni_kurs_div');
+    
+    function toggleYeniKurs() {
+        if (kursSelect.value === 'YENI_KURS') {
+            yeniKursDiv.style.display = 'block';
+        } else {
+            yeniKursDiv.style.display = 'none';
+        }
+    }
+    
+    kursSelect.addEventListener('change', toggleYeniKurs);
+    toggleYeniKurs(); // Sayfa yüklendiğinde kontrol et
+});
+
+// Form gönderim kontrolü
+document.querySelector('form').addEventListener('submit', function(e) {
+    const kursSelect = document.querySelector('select[name="kurs_adi"]');
+    const yeniKursInput = document.querySelector('input[name="yeni_kurs_adi"]');
+    
+    if (kursSelect.value === 'YENI_KURS' && (!yeniKursInput.value || yeniKursInput.value.trim() === '')) {
+        e.preventDefault();
+        alert('Lütfen yeni kurs adını giriniz.');
+        yeniKursInput.focus();
+    }
+});
+</script>
+{% endblock %}

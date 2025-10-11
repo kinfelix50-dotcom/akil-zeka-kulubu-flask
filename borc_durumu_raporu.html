@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+{% block title %}Borç Durumu Raporu{% endblock %}
+{% block content %}
+    <h2>Borç/Bakiye Durumu Raporu</h2>
+    <p>Öğrencilerin kalan veya fazla ödeme bakiyelerini gösterir. (Bakiye negatif ise borçlu demektir.)</p>
+    
+    <form method="GET" action="{{ url_for('admin.borc_durumu_raporu') }}" style="margin-bottom: 20px;">
+        <label for="bakiye">Filtrele:</label>
+        <select name="bakiye" id="bakiye" onchange="this.form.submit()">
+            <option value="tum" {% if bakiye_filtresi == 'tum' %}selected{% endif %}>Tüm Öğrenciler</option>
+            <option value="borclu" {% if bakiye_filtresi == 'borclu' %}selected{% endif %}>Sadece Borçlular (Bakiye < 0)</option>
+            <option value="alacakli" {% if bakiye_filtresi == 'alacakli' %}selected{% endif %}>Fazla Ödeme Yapanlar (Bakiye > 0)</option>
+        </select>
+    </form>
+
+    {% if borc_listesi %}
+    <table>
+        <thead>
+            <tr>
+                <th>Öğrenci Adı</th>
+                <th>Kurs Adı</th>
+                <th>Telefon</th>
+                <th>Ödeme Bakiyesi</th>
+                <th>Durum</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ogrenci in borc_listesi %}
+            {% set bakiye = ogrenci.odeme_durumu %}
+            <tr style="background-color: 
+                {% if bakiye < 0 %}#fbebe5; /* Açık Kırmızı - Borçlu */
+                {% elif bakiye > 0 %}#e5fbe5; /* Açık Yeşil - Alacaklı */
+                {% else %}#f9f9f9; /* Gri - Bakiye 0 */
+                {% endif %};">
+                
+                <td><a href="{{ url_for('admin.finans_takip', ogrenci_id=ogrenci.id) }}" style="font-weight: bold; text-decoration: none;">{{ ogrenci.ad_soyad }}</a></td>
+                <td>{{ ogrenci.kurs_adi }}</td>
+                <td>{{ ogrenci.telefon }}</td>
+                <td style="font-weight: bold; color: 
+                    {% if bakiye < 0 %}#f44336; /* Kırmızı */
+                    {% elif bakiye > 0 %}#4CAF50; /* Yeşil */
+                    {% else %}#333; /* Siyah */
+                    {% endif %};">
+                    {{ ogrenci.odeme_durumu_formatted }}
+                </td>
+                <td>
+                    {% if bakiye < 0 %}BORÇLU! ⚠️
+                    {% elif bakiye > 0 %}Fazla Ödeme 👍
+                    {% else %}Hesap Dengede ✅
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Seçilen kriterlere uygun öğrenci bulunamadı.</p>
+    {% endif %}
+
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "layout.html" %}
+{% block title %}Yeni Öğrenci Kaydı{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Yeni Öğrenci Kaydı</h2>
+    <form method="POST">
+        <h4>Öğrenci Bilgileri</h4>
+        <div class="mb-3">
+            <label for="ad_soyad" class="form-label">Öğrenci Adı Soyadı *</label>
+            <input type="text" class="form-control" id="ad_soyad" name="ad_soyad" 
+                   value="{{ request.form.get('ad_soyad', '') }}" required placeholder="Ad Soyad">
+        </div>
+        <div class="mb-3">
+            <label for="telefon" class="form-label">Telefon / Acil Durum Numarası *</label>
+            <input type="tel" class="form-control" id="telefon" name="telefon" 
+                   value="{{ request.form.get('telefon', '') }}" required placeholder="5xx xxx xx xx">
+        </div>
+        <div class="mb-3">
+            <label for="adres" class="form-label">Adres</label>
+            <input type="text" class="form-control" id="adres" name="adres" 
+                   value="{{ request.form.get('adres', '') }}" placeholder="Açık adres">
+        </div>
+        <div class="mb-3">
+            <label for="sehir" class="form-label">Şehir / Lokasyon</label>
+            <input type="text" class="form-control" id="sehir" name="sehir" 
+                   value="{{ request.form.get('sehir') if request.form.get('sehir') else varsayilan_sehir }}" 
+                   placeholder="Şehir adı">
+        </div>
+        <div class="mb-3">
+            <label for="kayit_tarihi" class="form-label">Kayıt Tarihi *</label>
+            <input type="date" class="form-control" id="kayit_tarihi" name="kayit_tarihi" 
+                   value="{{ request.form.get('kayit_tarihi', '') }}" required>
+        </div>
+
+        <hr class="my-4">
+
+        <h4>Veli ve Giriş Bilgileri</h4>
+        <div class="mb-3">
+            <label for="tc_kimlik" class="form-label">TC Kimlik Numarası *</label>
+            <input type="text" class="form-control" id="tc_kimlik" name="tc_kimlik" 
+                   value="{{ request.form.get('tc_kimlik', '') }}" required placeholder="11 Haneli TC">
+        </div>
+        <div class="mb-3">
+            <label for="ilk_veli_sifresi" class="form-label">İlk Veli Şifresi</label>
+            <input type="text" class="form-control" id="ilk_veli_sifresi" name="ilk_veli_sifresi" 
+                   value="{{ request.form.get('ilk_veli_sifresi', '123456') }}" placeholder="İlk Şifre">
+        </div>
+        <div class="mb-3">
+            <label for="veli_ad_soyad" class="form-label">Veli Adı Soyadı *</label>
+            <input type="text" class="form-control" id="veli_ad_soyad" name="veli_ad_soyad" 
+                   value="{{ request.form.get('veli_ad_soyad', '') }}" required placeholder="Veli Ad Soyad">
+        </div>
+        <div class="mb-3">
+            <label for="veli_telefon" class="form-label">Veli Telefon Numarası</label>
+            <input type="tel" class="form-control" id="veli_telefon" name="veli_telefon" 
+                   value="{{ request.form.get('veli_telefon', '') }}" placeholder="Veli Telefon">
+        </div>
+        <div class="mb-3">
+            <label for="veli_email" class="form-label">Veli E-posta</label>
+            <input type="email" class="form-control" id="veli_email" name="veli_email" 
+                   value="{{ request.form.get('veli_email', '') }}" placeholder="Veli E-posta">
+        </div>
+
+        <hr class="my-4">
+
+        <h4>Kurs ve Finans Bilgileri</h4>
+        <div class="mb-3">
+            <label for="kurs_adi" class="form-label">Kurs Adı *</label>
+            <select class="form-select" id="kurs_adi" name="kurs_adi" required>
+                <option value="">-- Kurs Seçin veya Yeni Girin --</option>
+                {% for kurs in kurslar %}
+                    <option value="{{ kurs.kurs_adi }}" {% if request.form.get('kurs_adi') == kurs.kurs_adi %}selected{% endif %}>
+                        {{ kurs.kurs_adi }}
+                    </option>
+                {% endfor %}
+                <option value="YENI_KURS">-- Yeni Kurs Adı Girin --</option>
+            </select>
+            <input type="text" class="form-control mt-2" id="yeni_kurs_adi" name="yeni_kurs_adi"
+                   style="display:none;" placeholder="Yeni kurs adını yazın">
+        </div>
+        <div class="mb-3">
+            <label for="kurs_ucreti" class="form-label">Kurs Ücreti (TL) *</label>
+            <input type="number" step="0.01" class="form-control" id="kurs_ucreti" name="kurs_ucreti" 
+                   value="{{ request.form.get('kurs_ucreti') if request.form.get('kurs_ucreti') else varsayilan_ucret }}" 
+                   required>
+        </div>
+        <div class="mb-3">
+            <label for="odeme_durumu" class="form-label">Peşin Ödenen Miktar (TL)</label>
+            <input type="number" step="0.01" class="form-control" id="odeme_durumu" name="odeme_durumu" 
+                   value="{{ request.form.get('odeme_durumu', '') }}" 
+                   placeholder="Örn: 1000.00">
+        </div>
+
+        <div class="d-grid gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">Kaydı Tamamla</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const kursSelect = document.getElementById('kurs_adi');
+        const yeniKursInput = document.getElementById('yeni_kurs_adi');
+
+        kursSelect.addEventListener('change', function () {
+            if (kursSelect.value === 'YENI_KURS') {
+                yeniKursInput.style.display = 'block';
+                yeniKursInput.setAttribute('required', 'required');
+            } else {
+                yeniKursInput.style.display = 'none';
+                yeniKursInput.removeAttribute('required');
+            }
+        });
+
+        const kayitTarihiInput = document.getElementById('kayit_tarihi');
+        if (!kayitTarihiInput.value) {
+            const today = new Date();
+            const formattedDate = today.toISOString().split('T')[0];
+            kayitTarihiInput.value = formattedDate;
+        }
+    });
+</script>
+{% endblock %}

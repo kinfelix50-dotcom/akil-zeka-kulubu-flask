@@ -1,0 +1,34 @@
+<!-- templates/parent_sifre_degistir.html -->
+{% extends "layout.html" %}
+{% block title %}Veli Şifre Değiştirme{% endblock %}
+
+{% block content %}
+    <h2>Veli Şifre Değiştirme</h2>
+    <p>Şifrenizi değiştirmek için aşağıdaki formu doldurun.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('parent.veli_sifre_degistir') }}">
+        <label for="tc_kimlik">Öğrenci TC Kimlik Numarası:</label>
+        <input type="text" id="tc_kimlik" name="tc_kimlik" required placeholder="11 Haneli TC Kimlik Numarası">
+
+        <label for="mevcut_sifre">Mevcut Şifre:</label>
+        <input type="password" id="mevcut_sifre" name="mevcut_sifre" required placeholder="Mevcut şifreniz">
+
+        <label for="yeni_sifre">Yeni Şifre:</label>
+        <input type="password" id="yeni_sifre" name="yeni_sifre" required placeholder="Yeni şifreniz">
+
+        <label for="yeni_sifre_tekrar">Yeni Şifre Tekrar:</label>
+        <input type="password" id="yeni_sifre_tekrar" name="yeni_sifre_tekrar" required placeholder="Yeni şifrenizi tekrar girin">
+
+        <button type="submit">Şifreyi Değiştir</button>
+        
+        <p style="margin-top: 20px; text-align: center;"><a href="{{ url_for('parent.veli_giris') }}">Giriş Sayfasına Geri Dön</a></p>
+    </form>
+{% endblock %}

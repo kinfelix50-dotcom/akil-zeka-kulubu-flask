@@ -1,0 +1,23 @@
+<!-- templates/home.html -->
+{% extends "layout.html" %}
+{% block title %}Akıl Oyunları Kayıt Sistemi{% endblock %}
+{% block content %}
+    <div class="text-center mt-5">
+        <h2>Akıl Oyunları Kayıt Sistemi</h2>
+        <p>Lütfen giriş yapmak istediğiniz rolü seçin:</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="d-flex flex-column align-items-center gap-3">
+            <a href="{{ url_for('admin.login') }}" class="btn btn-primary btn-lg" style="width: 200px;">Admin Girişi</a>
+            <a href="{{ url_for('parent.veli_giris') }}" class="btn btn-primary btn-lg" style="width: 200px;">Veli Girişi</a>
+            <a href="{{ url_for('teacher.ogretmen_giris') }}" class="btn btn-primary btn-lg" style="width: 200px;">Öğretmen Girişi</a>
+        </div>
+    </div>
+{% endblock %}

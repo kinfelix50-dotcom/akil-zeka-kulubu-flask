@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% block title %}Yönetici/Öğretmen Girişi{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 80vh;">
+    <div class="card shadow-sm p-4" style="max-width: 400px; width: 100%;">
+        <h4 class="mb-3 text-center text-primary">
+            <i class="bi bi-person-circle"></i> Giriş Yap
+        </h4>
+        <p class="text-center text-muted mb-4">Akıl Oyunları Yönetim Paneli</p>
+
+        <form method="POST">
+            <div class="mb-3">
+                <label for="username" class="form-label">Kullanıcı Adı</label>
+                <input type="text" class="form-control" id="username" name="username" required placeholder="Kullanıcı adınızı girin">
+            </div>
+
+            <div class="mb-3">
+                <label for="password" class="form-label">Şifre</label>
+                <input type="password" class="form-control" id="password" name="password" required placeholder="Şifrenizi girin">
+            </div>
+
+            <div class="d-grid mb-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-box-arrow-in-right"></i> Giriş Yap
+                </button>
+            </div>
+        </form>
+
+        <hr>
+        <p class="text-center" style="font-size: 0.9rem;">
+            Veli misiniz?
+            <a href="{{ url_for('parent.veli_giris') }}">Veli Portalı Girişi</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
